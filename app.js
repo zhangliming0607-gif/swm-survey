@@ -431,14 +431,17 @@
     el('<div class="card"><h2>' + esc(REVIEW_SECTION_TITLE) + '</h2><div class="grid">' + thumbs + '</div></div>' +
       '<div class="card">' +
       qBlock('q4', Q4_TEXT, true, radioGroup('q4', q4Options, r.q4)) +
-      qBlock('q5', Q5_TEXT, false, textInput('q5', r.q5)) +
-      qBlock('free1', FREE1_TEXT, false, textArea('free1', r.free1)) +
-      qBlock('free2', FREE2_TEXT, false, textArea('free2', r.free2)) +
+      qBlock('q5', Q5_TEXT, true, textInput('q5', r.q5)) +
+      qBlock('free1', FREE1_TEXT, true, textArea('free1', r.free1)) +
+      qBlock('free2', FREE2_TEXT, true, textArea('free2', r.free2)) +
       navButtons({}) + '</div>');
     bindChoices(PAGE, (name, value) => { r[name] = value; clearRequired(name); save(); });
-    bindText(PAGE, { q5: v => { r.q5 = v; }, free1: v => { r.free1 = v; }, free2: v => { r.free2 = v; } });
+    bindText(PAGE, { q5: v => { r.q5 = v; clearRequired('q5'); }, free1: v => { r.free1 = v; clearRequired('free1'); }, free2: v => { r.free2 = v; clearRequired('free2'); } });
     $('#next').onclick = () => {
       if (!r.q4) return markRequired('q4');
+      if (!(r.q5 || '').trim()) return markRequired('q5');
+      if (!(r.free1 || '').trim()) return markRequired('free1');
+      if (!(r.free2 || '').trim()) return markRequired('free2');
       $$('video').forEach(x => x.pause());
       go('custom');
     };
@@ -471,15 +474,16 @@
       '<div class="card">' +
       qBlock('q7', Q7_TEXT, true, radioGroup('q7', Q7_OPTIONS, c.q7)) +
       COMPARE_ITEMS.map(it => qBlock(it.key, it.text, true, scale(it.key, COMPARE, c[it.key]))).join('') +
-      qBlock('free3', FREE3_TEXT, false, textInput('free3', c.free3)) +
+      qBlock('free3', FREE3_TEXT, true, textInput('free3', c.free3)) +
       navButtons({ back: true, submit: true }) + '</div>');
     bindChoices(PAGE, (name, value) => { c[name] = name === 'q7' ? value : Number(value); clearRequired(name); save(); });
-    bindText(PAGE, { free3: v => { c.free3 = v; } });
+    bindText(PAGE, { free3: v => { c.free3 = v; clearRequired('free3'); } });
     $('#back').onclick = () => go('custom');
     $('#next').onclick = () => {
       if (!c.q7) return markRequired('q7');
       const missing = COMPARE_ITEMS.filter(it => !c[it.key]);
       if (missing.length) return markRequired(missing[0].key);
+      if (!(c.free3 || '').trim()) return markRequired('free3');
       submit();
     };
   }
