@@ -45,7 +45,7 @@
 
   const VIDEO_SECTION_TITLE = 'ビデオの評価';
   const VIDEO_SECTION_TEXT = 'これから8種類の共在環境の映像をご覧いただきます。\nそれぞれの映像を視聴し、その環境でご自身が学習や個人作業を行う場面を想像して、以下の4項目について回答してください。\n映像は最後までご覧いただいたうえで、回答をお願いします。\n各項目について、5段階で評価してください。';
-  const VIDEO_NOTE = '再生ボタンを押すと映像が始まります。再生中は一時停止できません。\n途中で再生が止まった場合は、もう一度最初からご覧ください。\n「↻」を押すと、いつでも最初から見直すことができます。\n映像を最後までご覧いただくと、質問が表示されます。';
+  const VIDEO_NOTE = '再生ボタンを押すと、映像が全画面で始まります。再生中は一時停止できません。\n全画面を終了するには Esc キーを押してください。終了すると映像は止まりますので、「↻」を押して最初からご覧ください。\n途中で再生が止まった場合も、もう一度最初からご覧ください。\n映像を最後までご覧いただくと、全画面が自動で終了し、質問が表示されます。';
   const VIDEO_ITEMS = [
     { key: 'focus', text: 'この環境であれば、作業に集中できそうだと感じた。' },
     { key: 'motiv', text: 'この環境であれば、作業へのモチベーションを維持できそうだと感じた。' },
@@ -315,8 +315,9 @@
       navButtons({}) + '</div>' +
       (canAnswer ? '' : '<div class="card" id="qs-locked"><p class="watch-note">映像は最後までご覧いただいたうえで、回答をお願いします。</p></div>'));
 
-    const v = $('#vid'), play = $('#play'), fill = $('#fill'), vmsg = $('#vmsg'), restartBtn = $('#restart');
+    const v = $('#vid'), play = $('#play'), fill = $('#fill'), vmsg = $('#vmsg'), restartBtn = $('#restart'), playerEl = $('.player');
     rec.interrupts = rec.interrupts || 0;
+    rec.fullscreen = rec.fullscreen || 0;
     v.src = CFG.videoBase + 'v' + id + '.mp4';
     v.addEventListener('contextmenu', e => e.preventDefault());
     let maxT = 0, lastT = 0, leaving = false; // leaving: 次ページへ移る際の pause を割り込みと区別する
@@ -333,16 +334,39 @@
       $('#werr').classList.add('hidden');
       play.classList.add('hidden');
       restartBtn.classList.remove('hidden');
+      exitFullscreen();
       save();
     }
     // 一部端末では duration 手前で止まり ended が発火しないことがあるため、終端付近での停止も視聴完了とみなす
     function nearEnd() { return isFinite(v.duration) && v.duration > 0 && v.duration - v.currentTime < 0.3; }
+
+    // 全画面（対応していない端末ではインライン再生にフォールバック）
+    function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function enterFullscreen() {
+      try {
+        const p = playerEl.requestFullscreen ? playerEl.requestFullscreen() : (playerEl.webkitRequestFullscreen ? playerEl.webkitRequestFullscreen() : null);
+        if (p && p.catch) p.catch(() => { /* 拒否されたらインラインのまま */ });
+      } catch (e) { /* ignore */ }
+    }
+    function exitFullscreen() {
+      if (!fsElement()) return;
+      try { const p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ }
+    }
+    function onFsChange() {
+      if (leaving || !document.contains(v)) return;
+      if (fsElement() === playerEl) { rec.fullscreen = 1; save(); return; }
+      // Esc 等で全画面を抜けた：見終わっていなければ中断扱い（最初から見直し）
+      if (!rec.ended && !v.paused) v.pause();
+    }
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
 
     // 常に最初から再生する（途中再開はしない）
     function startFromBeginning() {
       play.classList.add('hidden');
       maxT = 0; lastT = 0; fill.style.width = '0%';
       try { v.currentTime = 0; } catch (e) { /* metadata 未読込時は無視 */ }
+      enterFullscreen();
       v.play().then(() => {
         rec.plays += 1;
         rec.firstPlayAt = rec.firstPlayAt || new Date().toISOString();
@@ -376,6 +400,7 @@
         rec.interrupts += 1;
         maxT = 0; lastT = 0; fill.style.width = '0%';
         try { v.currentTime = 0; } catch (e) { /* ignore */ }
+        exitFullscreen();
         play.classList.remove('hidden'); save();
       }
     });
@@ -391,7 +416,8 @@
       if (!rec.ended && !DEBUG) { $('#werr').classList.remove('hidden'); return; }
       const missing = VIDEO_ITEMS.filter(it => !rec[it.key]);
       if (missing.length) return markRequired(missing[0].key);
-      leaving = true; settleWatch(); v.pause(); v.removeAttribute('src'); v.load();
+      leaving = true; settleWatch(); exitFullscreen(); v.pause(); v.removeAttribute('src'); v.load();
+      document.removeEventListener('fullscreenchange', onFsChange); document.removeEventListener('webkitfullscreenchange', onFsChange);
       if (S.vi < 7) { S.vi += 1; save(); render(); } else { go('review'); }
     };
   }
@@ -483,6 +509,7 @@
       VIDEO_ITEMS.forEach(it => { r[p + it.key] = rec[it.key] || ''; });
       r[p + 'plays'] = rec.plays || 0;
       r[p + 'interrupts'] = rec.interrupts || 0;
+      r[p + 'fullscreen'] = rec.fullscreen || 0;
       r[p + 'watch_sec'] = Math.round(rec.watchSec || 0);
     });
     const q4pos = S.review.q4 ? LETTERS.indexOf(String(S.review.q4).replace('ビデオ', '')) + 1 : 0;
