@@ -315,7 +315,7 @@
     const v = $('#vid'), play = $('#play'), fill = $('#fill'), vmsg = $('#vmsg');
     v.src = CFG.videoBase + 'v' + id + '.mp4';
     v.addEventListener('contextmenu', e => e.preventDefault());
-    let maxT = 0, lastT = 0;
+    let maxT = 0, lastT = 0, leaving = false; // leaving: 次ページへ移る際の pause を割り込みと区別する
     // 実視聴時間は実時間で積算（再生中は timeupdate ごとに更新、停止/終了で確定）
     let playStart = null, watchBase = rec.watchSec || 0, lastSave = 0;
     function settleWatch() {
@@ -345,7 +345,7 @@
         save();
       }).catch(() => { play.classList.remove('hidden'); vmsg.textContent = '再生できませんでした。もう一度お試しください。'; vmsg.classList.remove('hidden'); });
     };
-    v.addEventListener('click', () => { if (!v.paused) v.pause(); });
+    // 再生開始後は参加者が停止できない（クリック/タップは無効）。見終わった後は ↻ で最初から見直せる。
     v.addEventListener('playing', () => { if (playStart === null) playStart = Date.now(); });
     v.addEventListener('timeupdate', () => {
       const t = v.currentTime;
@@ -360,8 +360,11 @@
     v.addEventListener('seeking', () => { if (v.currentTime > maxT + 0.5) v.currentTime = maxT; });
     v.addEventListener('pause', () => {
       settleWatch();
+      if (leaving || !document.contains(v)) return;
       if (v.ended || nearEnd()) { if (!rec.ended) { fill.style.width = '100%'; unlock(); } return; }
-      play.textContent = '▶'; play.classList.remove('hidden'); save();
+      // 参加者は停止できないので、ここに来るのは端末側の割り込み（着信・画面ロック等）のみ。
+      // 自動で再開を試み、ブラウザに拒否されたら ▶ を出して続きから再開してもらう。
+      v.play().catch(() => { play.textContent = '▶'; play.classList.remove('hidden'); save(); });
     });
     v.addEventListener('ended', () => { settleWatch(); fill.style.width = '100%'; unlock(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) settleWatch(); });
@@ -375,7 +378,7 @@
       if (!rec.ended && !DEBUG) { $('#werr').classList.remove('hidden'); return; }
       const missing = VIDEO_ITEMS.filter(it => !rec[it.key]);
       if (missing.length) return markRequired(missing[0].key);
-      v.pause();
+      leaving = true; settleWatch(); v.pause(); v.removeAttribute('src'); v.load();
       if (S.vi < 7) { S.vi += 1; save(); render(); } else { go('review'); }
     };
   }
