@@ -50,6 +50,10 @@ textarea{min-height:110px;resize:vertical}
 .play-overlay:hover{background:#fff}
 .bar{height:6px;background:#2a2a2a}
 .bar div{height:100%;width:0;background:var(--c);transition:width .25s linear}
+.audio-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
+.audio-btn{min-width:120px}
+.audio-bar{flex:1 1 200px;border-radius:3px;overflow:hidden}
+.desc.note{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-top:4px}
 .watch-note{font-size:.9rem;color:var(--mut);margin:0}
 .ok-note{color:#047857;font-weight:600;margin:12px 0 0}
 .hidden{display:none !important}

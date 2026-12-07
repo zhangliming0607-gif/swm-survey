@@ -38,6 +38,11 @@
   const Q3_TEXT = 'Q3. Study With Meなど、他者が作業している映像を利用したことがありますか？';
   const Q3_OPTIONS = ['よく利用する', 'ときどき利用する', '以前利用したことがある', '知っているが、利用したことはない', '知らない'];
 
+  const SOUND_SECTION_TITLE = '音量の確認';
+  const SOUND_TEXT = '映像をご覧いただく前に、音量の確認を行います。\n下の再生ボタンを押して音声を再生し、お使いの端末（スピーカーまたはイヤホン）の音量を、無理なく聞き取れる快適な音量に調整してください。\n調整が終わりましたら「次へ」を押してください。';
+  const SOUND_NOTE = '※ 映像には、音声が含まれるものと含まれないものがあります。音が聞こえない映像があっても端末の不具合ではありませんので、音量はそのままでご覧ください。';
+  const SOUND_REQUIRED = '音声を再生して、音量を確認してください。';
+
   const VIDEO_SECTION_TITLE = 'ビデオの評価';
   const VIDEO_SECTION_TEXT = 'これから8種類の共在環境の映像をご覧いただきます。\nそれぞれの映像を視聴し、その環境でご自身が学習や個人作業を行う場面を想像して、以下の4項目について回答してください。\n映像は最後までご覧いただいたうえで、回答をお願いします。\n各項目について、5段階で評価してください。';
   const VIDEO_ITEMS = [
@@ -93,6 +98,7 @@
       order: shuffle(VIDEOS.map(v => v.id)),
       vi: 0,
       basic: {},
+      sound: { plays: 0, listenSec: 0, played: false },
       video: {},
       review: {},
       custom: {},
@@ -202,6 +208,7 @@
     switch (S.step) {
       case 'intro': return renderIntro();
       case 'basic': return renderBasic();
+      case 'sound': return renderSound();
       case 'video': return renderVideo();
       case 'review': return renderReview();
       case 'custom': return renderCustom();
@@ -250,6 +257,38 @@
     $('#next').onclick = () => {
       if (!b.q2 || (b.q2 === 'その他' && !(b.q2other || '').trim())) return markRequired('q2');
       if (!b.q3) return markRequired('q3');
+      go('sound');
+    };
+  }
+
+  function renderSound() {
+    const sd = S.sound || (S.sound = { plays: 0, listenSec: 0, played: false });
+    el('<div class="card"><h2>' + esc(SOUND_SECTION_TITLE) + '</h2><p class="desc">' + esc(SOUND_TEXT) + '</p></div>' +
+      '<div class="card"><div class="audio-box"><button class="btn primary audio-btn" id="aplay">▶ 再生</button>' +
+      '<audio id="aud" preload="auto" loop></audio><div class="bar audio-bar"><div id="afill"></div></div></div>' +
+      '<p id="amsg" class="error hidden"></p>' +
+      '<p class="desc note">' + esc(SOUND_NOTE) + '</p>' +
+      '<p id="aerr" class="qerr hidden">' + esc(SOUND_REQUIRED) + '</p>' +
+      navButtons({ back: true }) + '</div>');
+    const a = $('#aud'), btn = $('#aplay'), fill = $('#afill'), amsg = $('#amsg');
+    a.src = (CFG.audioBase || 'audio/') + 'soundcheck.mp3';
+    let playStart = null, base = sd.listenSec || 0;
+    function settle() { if (playStart !== null) { base += (Date.now() - playStart) / 1000; playStart = null; sd.listenSec = base; save(); } }
+    btn.onclick = () => {
+      if (a.paused) {
+        a.play().then(() => { sd.plays += 1; sd.played = true; $('#aerr').classList.add('hidden'); amsg.classList.add('hidden'); btn.textContent = '■ 停止'; save(); })
+          .catch(() => { amsg.textContent = '再生できませんでした。もう一度お試しください。'; amsg.classList.remove('hidden'); });
+      } else { a.pause(); }
+    };
+    a.addEventListener('playing', () => { if (playStart === null) playStart = Date.now(); });
+    a.addEventListener('pause', () => { settle(); btn.textContent = '▶ 再生'; });
+    a.addEventListener('timeupdate', () => { if (a.duration) fill.style.width = (a.currentTime / a.duration * 100) + '%'; if (playStart !== null) sd.listenSec = base + (Date.now() - playStart) / 1000; });
+    a.addEventListener('error', () => { amsg.textContent = '音声を読み込めませんでした。ページを再読み込みしてください。'; amsg.classList.remove('hidden'); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); });
+    $('#back').onclick = () => { a.pause(); go('basic'); };
+    $('#next').onclick = () => {
+      if (!sd.played && !DEBUG) { $('#aerr').classList.remove('hidden'); return; }
+      a.pause(); settle();
       S.vi = 0;
       go('video');
     };
@@ -417,6 +456,8 @@
     r.q2 = S.basic.q2 || '';
     r.q2_other = S.basic.q2 === 'その他' ? (S.basic.q2other || '') : '';
     r.q3 = S.basic.q3 || '';
+    r.sound_check_plays = (S.sound && S.sound.plays) || 0;
+    r.sound_check_sec = Math.round((S.sound && S.sound.listenSec) || 0);
     VIDEOS.forEach(v => {
       const rec = S.video[v.id] || {};
       const p = 'v' + v.id + '_';

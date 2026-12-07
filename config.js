@@ -7,6 +7,9 @@ window.SURVEY_CONFIG = {
   // 動画ファイルの置き場所（index.html からの相対パス）
   videoBase: "videos/",
 
+  // 音量確認用の音声ファイルの置き場所
+  audioBase: "audio/",
+
   // 調査タイトル
   title: "Study with me ビデオに関する調査"
 };
