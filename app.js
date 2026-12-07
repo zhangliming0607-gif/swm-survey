@@ -45,6 +45,7 @@
 
   const VIDEO_SECTION_TITLE = 'ビデオの評価';
   const VIDEO_SECTION_TEXT = 'これから8種類の共在環境の映像をご覧いただきます。\nそれぞれの映像を視聴し、その環境でご自身が学習や個人作業を行う場面を想像して、以下の4項目について回答してください。\n映像は最後までご覧いただいたうえで、回答をお願いします。\n各項目について、5段階で評価してください。';
+  const VIDEO_NOTE = '再生ボタンを押すと映像が始まります。再生中は一時停止できません。\n途中で再生が止まった場合は、もう一度最初からご覧ください。\n「↻」を押すと、いつでも最初から見直すことができます。\n映像を最後までご覧いただくと、質問が表示されます。';
   const VIDEO_ITEMS = [
     { key: 'focus', text: 'この環境であれば、作業に集中できそうだと感じた。' },
     { key: 'motiv', text: 'この環境であれば、作業へのモチベーションを維持できそうだと感じた。' },
@@ -303,8 +304,10 @@
 
     el('<div class="card"><h2>' + esc(VIDEO_SECTION_TITLE) + '</h2><p class="desc">' + esc(VIDEO_SECTION_TEXT) + '</p></div>' +
       '<div class="card"><p class="progress">' + n + ' / 8</p><p class="q-title">映像' + letter + '</p>' +
+      '<p class="desc note">' + esc(VIDEO_NOTE) + '</p>' +
       '<div class="player"><video id="vid" playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen"></video>' +
       '<button class="play-overlay" id="play">▶</button><div class="bar"><div id="fill"></div></div></div>' +
+      '<div class="player-tools"><button class="btn restart' + (rec.plays ? '' : ' hidden') + '" id="restart">↻ 最初から見直す</button></div>' +
       '<p id="vmsg" class="error hidden"></p></div>' +
       '<div class="card' + (canAnswer ? '' : ' hidden') + '" id="qs">' +
       VIDEO_ITEMS.map(it => qBlock(it.key, it.text, true, scale(it.key, AGREE, rec[it.key]))).join('') +
@@ -312,7 +315,8 @@
       navButtons({}) + '</div>' +
       (canAnswer ? '' : '<div class="card" id="qs-locked"><p class="watch-note">映像は最後までご覧いただいたうえで、回答をお願いします。</p></div>'));
 
-    const v = $('#vid'), play = $('#play'), fill = $('#fill'), vmsg = $('#vmsg');
+    const v = $('#vid'), play = $('#play'), fill = $('#fill'), vmsg = $('#vmsg'), restartBtn = $('#restart');
+    rec.interrupts = rec.interrupts || 0;
     v.src = CFG.videoBase + 'v' + id + '.mp4';
     v.addEventListener('contextmenu', e => e.preventDefault());
     let maxT = 0, lastT = 0, leaving = false; // leaving: 次ページへ移る際の pause を割り込みと区別する
@@ -327,24 +331,28 @@
       $('#qs').classList.remove('hidden');
       const locked = $('#qs-locked'); if (locked) locked.remove();
       $('#werr').classList.add('hidden');
-      play.textContent = '↻';
-      play.classList.remove('hidden');
+      play.classList.add('hidden');
+      restartBtn.classList.remove('hidden');
       save();
     }
     // 一部端末では duration 手前で止まり ended が発火しないことがあるため、終端付近での停止も視聴完了とみなす
     function nearEnd() { return isFinite(v.duration) && v.duration > 0 && v.duration - v.currentTime < 0.3; }
 
-    play.onclick = () => {
-      if (play.classList.contains('hidden')) return;
-      if (v.ended || (rec.ended && nearEnd())) { v.currentTime = 0; lastT = 0; }
+    // 常に最初から再生する（途中再開はしない）
+    function startFromBeginning() {
       play.classList.add('hidden');
+      maxT = 0; lastT = 0; fill.style.width = '0%';
+      try { v.currentTime = 0; } catch (e) { /* metadata 未読込時は無視 */ }
       v.play().then(() => {
         rec.plays += 1;
         rec.firstPlayAt = rec.firstPlayAt || new Date().toISOString();
         vmsg.classList.add('hidden');
+        restartBtn.classList.remove('hidden');
         save();
       }).catch(() => { play.classList.remove('hidden'); vmsg.textContent = '再生できませんでした。もう一度お試しください。'; vmsg.classList.remove('hidden'); });
-    };
+    }
+    play.onclick = () => { if (!play.classList.contains('hidden')) startFromBeginning(); };
+    restartBtn.onclick = () => startFromBeginning();
     // 再生開始後は参加者が停止できない（クリック/タップは無効）。見終わった後は ↻ で最初から見直せる。
     v.addEventListener('playing', () => { if (playStart === null) playStart = Date.now(); });
     v.addEventListener('timeupdate', () => {
@@ -362,9 +370,14 @@
       settleWatch();
       if (leaving || !document.contains(v)) return;
       if (v.ended || nearEnd()) { if (!rec.ended) { fill.style.width = '100%'; unlock(); } return; }
-      // 参加者は停止できないので、ここに来るのは端末側の割り込み（着信・画面ロック等）のみ。
-      // 自動で再開を試み、ブラウザに拒否されたら ▶ を出して続きから再開してもらう。
-      v.play().catch(() => { play.textContent = '▶'; play.classList.remove('hidden'); save(); });
+      // 参加者は停止できないので、ここに来るのは端末側の割り込み（着信・画面ロック等）か ↻ による再スタート。
+      // 割り込みの場合は最初からの視聴をやり直してもらう。
+      if (v.currentTime > 0.05 && !v.seeking) {
+        rec.interrupts += 1;
+        maxT = 0; lastT = 0; fill.style.width = '0%';
+        try { v.currentTime = 0; } catch (e) { /* ignore */ }
+        play.classList.remove('hidden'); save();
+      }
     });
     v.addEventListener('ended', () => { settleWatch(); fill.style.width = '100%'; unlock(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) settleWatch(); });
@@ -469,6 +482,7 @@
       r[p + 'label'] = rec.pos ? LETTERS[rec.pos - 1] : '';
       VIDEO_ITEMS.forEach(it => { r[p + it.key] = rec[it.key] || ''; });
       r[p + 'plays'] = rec.plays || 0;
+      r[p + 'interrupts'] = rec.interrupts || 0;
       r[p + 'watch_sec'] = Math.round(rec.watchSec || 0);
     });
     const q4pos = S.review.q4 ? LETTERS.indexOf(String(S.review.q4).replace('ビデオ', '')) + 1 : 0;
