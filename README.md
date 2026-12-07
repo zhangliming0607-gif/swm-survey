@@ -40,7 +40,7 @@ Google フォームでは実現できない「8本の動画をランダム順で
 ## URL パラメータ
 
 - `?pid=P01` 参加者IDを事前入力した状態で開く（参加者ごとの個別リンクに使える）
-- `?debug=1` 動作確認用。動画を見終わらなくても質問が表示される。回答には `debug=1` が記録される。
+- `?debug=1` 動作確認用。動画を見終わらなくても質問が表示される。回答には `debug=1` が記録される。保存領域も通常モードとは別なので、参加者の進行状況を壊さない。
 
 ## 回答の送信先（Google Apps Script）の設定
 
@@ -53,7 +53,8 @@ Google フォームでは実現できない「8本の動画をランダム順で
 
 ## 記録されるデータ（スプレッドシート1行 = 1参加者）
 
-- `participant_id`, `started_at`, `submitted_at`, `duration_min`
+- `submission_id`（回答ごとの一意ID。再送信しても同じIDなので、Apps Script 側で二重登録を防ぐ）
+- `participant_id`, `started_at`（「開始する」を押した時刻）, `submitted_at`, `duration_min`
 - `video_order`：提示順（例 `C,A,H,…`）
 - `q2`, `q2_other`, `q3`
 - 動画ごと（`vA_` 〜 `vH_`）：`condition`, `position`（何番目に見たか）, `focus`, `motiv`, `persist`, `overall`（各1〜5）, `plays`（再生回数）, `watch_sec`（実再生秒数）

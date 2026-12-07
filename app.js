@@ -3,9 +3,9 @@
   'use strict';
 
   const CFG = Object.assign({ endpoint: '', videoBase: 'videos/', title: 'Study with me ビデオに関する調査' }, window.SURVEY_CONFIG || {});
-  const STORAGE_KEY = 'swm_survey_state_v1';
   const PARAMS = new URLSearchParams(location.search);
   const DEBUG = PARAMS.get('debug') === '1'; // 実験者の動作確認用：動画を見終わらなくても質問を表示
+  const STORAGE_KEY = DEBUG ? 'swm_survey_state_v1_debug' : 'swm_survey_state_v1'; // debug は参加者の進行状況を壊さないよう別枠
 
   /* ---------- 刺激（動画）と質問文 ---------- */
   const VIDEOS = [
@@ -67,6 +67,7 @@
     return {
       version: 1,
       startedAt: new Date().toISOString(),
+      submissionId: uid(),
       step: 'intro',
       pid: PARAMS.get('pid') || '',
       order: shuffle(VIDEOS.map(v => v.id)),
@@ -86,6 +87,10 @@
     return null;
   }
   function clearSaved() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ } }
+  function uid() {
+    const b = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(b);
+    return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  }
   function shuffle(a) {
     const arr = a.slice();
     const r = new Uint32Array(arr.length);
@@ -191,7 +196,7 @@
     $('#next').onclick = () => {
       S.pid = $('#pid').value.trim();
       if (!S.pid) return showError('参加者IDを入力してください。');
-      S.startedAt = S.startedAt || new Date().toISOString();
+      if (!S.basic.q2) S.startedAt = new Date().toISOString(); // 計測開始は「開始する」を押した時点
       go('basic');
     };
   }
@@ -260,14 +265,15 @@
       save();
     }
     play.onclick = () => {
-      if (v.ended) { v.currentTime = 0; lastT = 0; }
+      if (play.classList.contains('hidden')) return;
+      if (v.ended || (rec.ended && v.duration && v.duration - v.currentTime < 0.5)) { v.currentTime = 0; lastT = 0; }
+      play.classList.add('hidden');
       v.play().then(() => {
         rec.plays += 1;
         rec.firstPlayAt = rec.firstPlayAt || new Date().toISOString();
-        play.classList.add('hidden');
         vmsg.classList.add('hidden');
         save();
-      }).catch(() => { vmsg.textContent = '再生できませんでした。もう一度「再生」を押してください。'; vmsg.classList.remove('hidden'); });
+      }).catch(() => { play.classList.remove('hidden'); vmsg.textContent = '再生できませんでした。もう一度「再生」を押してください。'; vmsg.classList.remove('hidden'); });
     };
     v.addEventListener('click', () => { if (!v.paused) v.pause(); });
     v.addEventListener('playing', () => { if (playStart === null) playStart = Date.now(); });
@@ -282,9 +288,12 @@
       }
     });
     v.addEventListener('seeking', () => { if (v.currentTime > maxT + 0.5) v.currentTime = maxT; });
+    // 一部端末では duration 手前で止まり ended が発火しないことがあるため、終端付近での停止も視聴完了とみなす
+    function nearEnd() { return isFinite(v.duration) && v.duration > 0 && v.duration - v.currentTime < 0.3; }
     v.addEventListener('pause', () => {
       settleWatch();
-      if (!v.ended) { play.textContent = '▶ 続きを再生'; play.classList.remove('hidden'); save(); }
+      if (v.ended || nearEnd()) { if (!rec.ended) { fill.style.width = '100%'; unlock(); } return; }
+      play.textContent = '▶ 続きを再生'; play.classList.remove('hidden'); save();
     });
     v.addEventListener('ended', () => { settleWatch(); fill.style.width = '100%'; unlock(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) settleWatch(); });
@@ -375,6 +384,7 @@
   function buildRecord() {
     const r = {};
     const now = new Date();
+    r.submission_id = S.submissionId;
     r.participant_id = S.pid;
     r.started_at = S.startedAt;
     r.submitted_at = now.toISOString();
@@ -415,7 +425,10 @@
     el('<div class="card done"><h1>送信中…</h1><p>しばらくお待ちください。</p></div>');
     if (!CFG.endpoint) return renderDone('noendpoint', rec);
     try {
-      const res = await fetch(CFG.endpoint, { method: 'POST', body: JSON.stringify(rec), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+      const ac = ('AbortController' in window) ? new AbortController() : null;
+      const timer = ac ? setTimeout(() => ac.abort(), 30000) : null;
+      const res = await fetch(CFG.endpoint, { method: 'POST', body: JSON.stringify(rec), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ac ? ac.signal : undefined });
+      if (timer) clearTimeout(timer);
       const j = await res.json();
       if (!j || !j.ok) throw new Error((j && j.error) || 'server error');
       S.submitted = true; S.step = 'done'; save();
@@ -454,7 +467,7 @@
     };
     function fallbackCopy(done) {
       const ta = document.createElement('textarea'); ta.value = json; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+      try { ta.setSelectionRange(0, ta.value.length); if (document.execCommand('copy')) done(); else $('#copy').textContent = 'コピーできませんでした'; } catch (e) { $('#copy').textContent = 'コピーできませんでした'; }
       document.body.removeChild(ta);
     }
     if (mode === 'fail') $('#retry').onclick = () => submit();
