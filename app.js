@@ -24,7 +24,7 @@
   const REQUIRED_MSG = 'この質問は必須です';
 
   /* ---------- 質問文（Googleフォームの原文） ---------- */
-  const INTRO_TEXT = '本調査では、異なる共在環境を表現した短い映像をご覧いただき、学習や個人作業を行う際に、どのような環境を利用したいと感じるかについてお伺いします。\n各映像をご覧になった後、集中のしやすさやモチベーションなどについて、ご自身の印象をもとに回答してください。\n回答に正解・不正解はありません。\nご自身が感じたことに最も近い選択肢をお選びください。';
+  const INTRO_TEXT = '本調査では、他の人と一緒に作業するさまざまな環境を表現した短い映像をご覧いただき、学習や個人作業を行う際に、どのような環境を利用したいと感じるかについてお伺いします。\n各映像をご覧になった後、集中のしやすさやモチベーションなどについて、ご自身の印象をもとに回答してください。\n回答に正解・不正解はありません。\nご自身が感じたことに最も近い選択肢をお選びください。';
 
   const Q2_TEXT = 'Q2. 普段、学習や個人作業を行う際、どのような環境を選ぶことが多いですか？';
   const Q2_OPTIONS = [
@@ -43,8 +43,30 @@
   const SOUND_NOTE = '※ 映像には、音声が含まれるものと含まれないものがあります。音が聞こえない映像があっても端末の不具合ではありませんので、音量はそのままでご覧ください。';
   const SOUND_REQUIRED = '音声を再生して、音量を確認してください。';
 
+  const NOTES_SECTION_TITLE = '実施方法と注意点';
+  const PROCEDURE_TITLE = '実施方法';
+  const PROCEDURE_TEXT = 'この調査では、「他の人が作業している映像を目の前に置き、自分も作業をする」という場面を体験していただきます。\n画面をご自身の正面に置き、各映像について次の流れで進めてください。';
+  const PROCEDURE_STEPS = [
+    { t: '再生ボタンを押す', d: '映像が全画面で始まります。' },
+    { t: '映像を流しながら計算課題に取り組む', d: '映像が流れている間、手元の計算課題を進めてください。映像は一時停止できません。' },
+    { t: '映像が終わったら質問に回答する', d: '全画面が自動で終了し、4つの質問が表示されます。見終わった直後の印象で回答してください。' }
+  ];
+  const PROCEDURE_NOTE = '計算課題は、映像を再生する前にお手元に用意しておいてください。';
+  const NOTES_TITLE = '注意点';
+  const NOTES = [
+    '各ページの上部にある説明文を必ずお読みになったうえで、回答してください。',
+    '映像には、音声が含まれるものと含まれないものがあります。音が聞こえない映像があっても端末の不具合ではありません。音量は「音量の確認」で調整したままにしてください。',
+    '映像は、再生ボタンを押すと全画面で始まり、途中で一時停止できません。最後までご覧いただかないと、質問は表示されません。',
+    '全画面を終了（Esc キー）した場合や、途中で再生が止まった場合は、「↻ 最初から見直す」を押して最初からご覧ください。',
+    '回答に正解・不正解はありません。ご自身が感じたことに最も近い選択肢をお選びください。',
+    '途中でブラウザを閉じてしまった場合は、同じ端末・ブラウザで同じページを開くと、続きから再開できます。'
+  ];
+  const NOTES_CONFIRM = '上記の実施方法と注意点を確認しました';
+  const NOTES_REQUIRED = '実施方法と注意点をご確認のうえ、チェックを入れてください。';
+
   const VIDEO_SECTION_TITLE = 'ビデオの評価';
-  const VIDEO_SECTION_TEXT = 'これから8種類の共在環境の映像をご覧いただきます。\nそれぞれの映像を視聴し、その環境でご自身が学習や個人作業を行う場面を想像して、以下の4項目について回答してください。\n映像は最後までご覧いただいたうえで、回答をお願いします。\n各項目について、5段階で評価してください。';
+  const VIDEO_SECTION_TEXT = 'これから、他の人と一緒に作業する環境を表現した8種類の映像をご覧いただきます。\nそれぞれの映像を視聴し、その環境でご自身が学習や個人作業を行う場面を想像して、以下の4項目について回答してください。\n映像は最後までご覧いただいたうえで、回答をお願いします。\n各項目について、5段階で評価してください。';
+  const VIDEO_TASK = '画面を正面に置き、映像が流れている間は、ご自身も手元の計算課題に取り組んでください。';
   const VIDEO_NOTE = '再生ボタンを押すと、映像が全画面で始まります。再生中は一時停止できません。\n全画面を終了するには Esc キーを押してください。終了すると映像は止まりますので、「↻」を押して最初からご覧ください。\n途中で再生が止まった場合も、もう一度最初からご覧ください。\n映像を最後までご覧いただくと、全画面が自動で終了し、質問が表示されます。';
   const VIDEO_ITEMS = [
     { key: 'focus', text: 'この環境であれば、作業に集中できそうだと感じた。' },
@@ -55,13 +77,14 @@
   const AGREE = ['全く当てはまらない', 'とても当てはまる'];
 
   const REVIEW_SECTION_TITLE = 'ビデオのおさらい';
+  const REVIEW_TEXT = 'ここまでにご覧いただいた8本の映像を、ご覧いただいた順（ビデオA〜H）に並べています。\n以下の質問に回答する際は、必要に応じて映像をもう一度再生してご確認いただいて構いません。このページでは、一時停止や早送りもできます。\n映像を見返したうえで、ご自身の印象に最も近い回答をお選びください。';
   const Q4_TEXT = 'Q4. 8種類の映像のうち、実際に学習や個人作業をするとしたら、最も利用したい環境はどれですか？';
   const Q5_TEXT = 'Q5. Q4で選択した環境を選んだ理由を教えてください。';
   const FREE1_TEXT = '映像を視聴して、気になった点や違和感があれば教えてください。';
   const FREE2_TEXT = '今後の学習支援システムに追加してほしい機能や、ご意見があれば自由にご記入ください。';
 
   const CUSTOM_SECTION_TITLE = 'ビデオのカスタマイズに関する調査';
-  const CUSTOM_TEXT = '本調査における「カスタマイズ」とは、学習や個人作業を行う際に、他者が作業している映像の表示方法や内容を、自分の好みに合わせて選択・調整することを指します。\n例えば、共在相手の座席位置（正面・隣）、顔の可視性（顔あり・顔なし）、作業音の有無などを設定することが考えられます。\n本調査では、これらの要素が異なる映像をご覧いただき、それぞれの印象や、利用したいと思う設定についてお伺いします。';
+  const CUSTOM_TEXT = '本調査における「カスタマイズ」とは、学習や個人作業を行う際に、他者が作業している映像の表示方法や内容を、自分の好みに合わせて選択・調整することを指します。\n例えば、一緒に作業する相手の座席位置（正面・隣）、顔の可視性（顔あり・顔なし）、作業音の有無などを設定することが考えられます。\n本調査では、これらの要素が異なる映像をご覧いただき、それぞれの印象や、利用したいと思う設定についてお伺いします。';
   const Q6_TEXT = 'Q6. 学習支援システムで、自分で設定したい項目は何ですか？（複数回答可）';
   const Q6_OPTIONS = ['相手の座席位置', '顔の有無', '作業音の有無・ボリューム', '相手の服装', '相手の作業内容', '背景', '特に設定したい項目はない'];
   const Q6_NONE = '特に設定したい項目はない';
@@ -70,8 +93,8 @@
   const COMPARE_TEXT = 'ここでは、映像を通して他者と一緒に作業する環境と、実際に同じ空間で他者と作業する環境の違いについてお伺いします。\nこれまでにご覧いただいた映像を参考に、ご自身が学習や個人作業を行う場面を想像してお答えください。\nどちらの環境が優れているという前提はありません。ご自身の印象に最も近い回答をお選びください。';
   const Q7_TEXT = 'Q7. 映像は対面と比べて、作業への影響に違いがあると思いますか？';
   const Q7_OPTIONS = [
-    '対面での共在のほうが、作業に良い影響があると思う',
-    '映像を通した共在のほうが、作業に良い影響があると思う',
+    '対面で一緒に作業するほうが、作業に良い影響があると思う',
+    '映像を通して一緒に作業するほうが、作業に良い影響があると思う',
     'どちらも同程度だと思う',
     'わからない'
   ];
@@ -81,8 +104,8 @@
     { key: 'q10', text: 'Q10. 映像は、対面と比べて、以下の点をどの程度感じられると思いますか？\n他者から刺激を受け、作業に取り組もうとする気持ち' },
     { key: 'q11', text: 'Q11. 映像は、対面と比べて、以下の点をどの程度感じられると思いますか？\n安心して自分のペースで作業できる感覚' }
   ];
-  const COMPARE = ['映像のほうが弱い', '映像のほうが強い'];
-  const FREE3_TEXT = '対面でのBody doublingに近い作業体験を実現するために、映像共在システムに追加するとよいと思う機能は何ですか？';
+  const COMPARE = ['対面のほうが強い', '映像のほうが強い'];
+  const FREE3_TEXT = '対面でのBody doublingに近い作業体験を実現するために、映像を通して他の人と一緒に作業するシステムに追加するとよいと思う機能は何ですか？';
 
   /* ---------- 状態 ---------- */
   const app = document.getElementById('app');
@@ -210,6 +233,7 @@
       case 'intro': return renderIntro();
       case 'basic': return renderBasic();
       case 'sound': return renderSound();
+      case 'notes': return renderNotes();
       case 'video': return renderVideo();
       case 'review': return renderReview();
       case 'custom': return renderCustom();
@@ -290,6 +314,54 @@
     $('#next').onclick = () => {
       if (!sd.played && !DEBUG) { $('#aerr').classList.remove('hidden'); return; }
       a.pause(); settle();
+      go('notes');
+    };
+  }
+
+  function figureSvg() {
+    // 実施方法の図：参加者が画面を正面に置き、映像を流しながら手元で計算課題に取り組む（側面図）
+    return '<svg class="fig" viewBox="0 0 640 250" role="img" aria-label="参加者が画面を正面に置き、映像を流しながら手元で計算課題に取り組んでいる様子の図">' +
+      '<rect x="0" y="0" width="640" height="250" rx="12" fill="#f8fafc"/>' +
+      // 机
+      '<rect x="60" y="170" width="520" height="10" rx="3" fill="#94a3b8"/><rect x="90" y="180" width="10" height="50" fill="#cbd5e1"/><rect x="540" y="180" width="10" height="50" fill="#cbd5e1"/>' +
+      // 参加者（左）
+      '<circle cx="150" cy="78" r="22" fill="#2563eb"/><path d="M110 170 V130 q0 -30 40 -30 q40 0 40 30 v10 h40" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>' +
+      // 計算課題（紙とペン）
+      '<rect x="205" y="140" width="110" height="30" rx="3" fill="#fff" stroke="#64748b" stroke-width="2" transform="skewX(-12)"/>' +
+      '<text x="238" y="162" font-size="13" fill="#334155" font-family="ui-monospace,Menlo,monospace">12 + 7 = 19</text>' +
+      '<line x1="310" y1="166" x2="328" y2="128" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>' +
+      // 画面（右）
+      '<rect x="400" y="60" width="150" height="100" rx="6" fill="#0f172a" stroke="#334155" stroke-width="3"/><rect x="468" y="160" width="14" height="10" fill="#475569"/><rect x="445" y="168" width="60" height="4" rx="2" fill="#475569"/>' +
+      // 画面の中：作業している相手
+      '<circle cx="475" cy="95" r="12" fill="#e2e8f0"/><path d="M450 140 v-15 q0 -18 25 -18 q25 0 25 18 v15 z" fill="#e2e8f0"/><rect x="455" y="128" width="40" height="5" rx="2" fill="#94a3b8"/>' +
+      // 音
+      '<path d="M562 90 q10 15 0 30 M574 80 q18 25 0 50" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>' +
+      // ラベル
+      '<text x="150" y="222" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="600">あなた</text>' +
+      '<text x="265" y="222" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="600">計算課題</text>' +
+      '<text x="475" y="222" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="600">映像（一緒に作業する相手）</text>' +
+      '<text x="592" y="162" font-size="11" text-anchor="middle" fill="#92400e">音あり／なし</text>' +
+      '</svg>';
+  }
+
+  function renderNotes() {
+    const ok = !!S.notesConfirmed;
+    el('<div class="card"><h2>' + esc(NOTES_SECTION_TITLE) + '</h2></div>' +
+      '<div class="card"><h3>' + esc(PROCEDURE_TITLE) + '</h3><p class="desc">' + esc(PROCEDURE_TEXT) + '</p>' +
+      '<div class="fig-wrap">' + figureSvg() + '</div>' +
+      '<ol class="steps">' + PROCEDURE_STEPS.map((st, i) =>
+        '<li class="step"><span class="step-num">' + (i + 1) + '</span><div><p class="step-t">' + esc(st.t) + '</p><p class="step-d">' + esc(st.d) + '</p></div></li>').join('') + '</ol>' +
+      '<p class="desc note">' + esc(PROCEDURE_NOTE) + '</p></div>' +
+      '<div class="card"><h3>' + esc(NOTES_TITLE) + '</h3><ol class="notes-list">' + NOTES.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+      '<label class="opt confirm' + (ok ? ' on' : '') + '"><input type="checkbox" id="notes-ok"' + (ok ? ' checked' : '') + '><span>' + esc(NOTES_CONFIRM) + '</span></label>' +
+      '<p id="nerr" class="qerr hidden">' + esc(NOTES_REQUIRED) + '</p>' +
+      navButtons({ back: true }) + '</div>');
+    const cb = $('#notes-ok');
+    cb.addEventListener('change', () => { S.notesConfirmed = cb.checked; cb.closest('label').classList.toggle('on', cb.checked); if (cb.checked) $('#nerr').classList.add('hidden'); save(); });
+    $('#back').onclick = () => go('sound');
+    $('#next').onclick = () => {
+      if (!S.notesConfirmed && !DEBUG) { $('#nerr').classList.remove('hidden'); $('#nerr').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      S.notesConfirmedAt = S.notesConfirmedAt || new Date().toISOString();
       S.vi = 0;
       go('video');
     };
@@ -304,6 +376,7 @@
 
     el('<div class="card"><h2>' + esc(VIDEO_SECTION_TITLE) + '</h2><p class="desc">' + esc(VIDEO_SECTION_TEXT) + '</p></div>' +
       '<div class="card"><p class="progress">' + n + ' / 8</p><p class="q-title">映像' + letter + '</p>' +
+      '<p class="desc task">' + esc(VIDEO_TASK) + '</p>' +
       '<p class="desc note">' + esc(VIDEO_NOTE) + '</p>' +
       '<div class="player"><video id="vid" playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen"></video>' +
       '<button class="play-overlay" id="play">▶</button><div class="bar"><div id="fill"></div></div></div>' +
@@ -428,7 +501,7 @@
       '<div class="thumb"><div class="cap">ビデオ' + LETTERS[i] + '</div><video src="' + esc(CFG.videoBase + 'v' + id + '.mp4') + '" controls controlslist="nodownload noplaybackrate" preload="metadata" playsinline></video></div>'
     ).join('');
     const q4Options = LETTERS.map(l => 'ビデオ' + l);
-    el('<div class="card"><h2>' + esc(REVIEW_SECTION_TITLE) + '</h2><div class="grid">' + thumbs + '</div></div>' +
+    el('<div class="card"><h2>' + esc(REVIEW_SECTION_TITLE) + '</h2><p class="desc">' + esc(REVIEW_TEXT) + '</p><div class="grid">' + thumbs + '</div></div>' +
       '<div class="card">' +
       qBlock('q4', Q4_TEXT, true, radioGroup('q4', q4Options, r.q4)) +
       qBlock('q5', Q5_TEXT, true, textInput('q5', r.q5)) +
@@ -504,6 +577,7 @@
     r.q3 = S.basic.q3 || '';
     r.sound_check_plays = (S.sound && S.sound.plays) || 0;
     r.sound_check_sec = Math.round((S.sound && S.sound.listenSec) || 0);
+    r.notes_confirmed_at = S.notesConfirmedAt || '';
     VIDEOS.forEach(v => {
       const rec = S.video[v.id] || {};
       const p = 'v' + v.id + '_';

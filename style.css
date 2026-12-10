@@ -77,3 +77,15 @@ textarea{min-height:110px;resize:vertical}
   .scale-opt{width:44px;height:44px}
   .actions .btn{flex:1 1 auto;text-align:center}
 }
+h3{font-size:1.05rem;margin:0 0 8px}
+.fig-wrap{margin:14px 0 6px}
+.fig{width:100%;height:auto;display:block;border:1px solid var(--bd);border-radius:12px}
+.steps{list-style:none;margin:14px 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--bd);border-radius:10px;padding:12px 14px;background:#fff}
+.step-num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step-t{margin:0;font-weight:600}
+.step-d{margin:2px 0 0;color:#374151;font-size:.95rem}
+.notes-list{margin:8px 0 0;padding-left:1.4em;color:#374151}
+.notes-list li{margin:8px 0}
+.opt.confirm{margin-top:18px;font-weight:600}
+.desc.task{color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-weight:600}
