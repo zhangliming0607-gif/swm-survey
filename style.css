@@ -94,3 +94,10 @@ h3{font-size:1.05rem;margin:0 0 8px}
 .opt.note b{color:var(--txt)}
 .note-num{font-weight:600;color:var(--txt)}
 .desc.task{color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-weight:600}
+.kimg{border:1px solid var(--bd);border-radius:12px;padding:10px;background:#fff;margin:6px 0 12px}
+.kimg img{width:100%;height:auto;display:block}
+.klist{margin:0;display:flex;flex-direction:column;gap:8px}
+.klist div{display:flex;gap:12px;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;background:#fff}
+.klist dt{flex:0 0 5em;font-weight:700;color:var(--c-dark)}
+.klist dd{margin:0;color:#374151}
+@media (max-width:560px){.klist div{flex-direction:column;gap:2px}.klist dt{flex:0 0 auto}}

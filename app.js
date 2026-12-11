@@ -52,6 +52,13 @@
     { t: '映像が終わったら質問に回答する', d: '全画面が自動で終了し、4つの質問が表示されます。見終わった直後の印象で回答してください。' }
   ];
   const PROCEDURE_NOTE = '計算課題は、映像を再生する前にお手元に用意しておいてください。';
+  const KRAEPELIN_TITLE = '計算課題（クレペリン検査）の進め方';
+  const KRAEPELIN_IMG = 'images/kraepelin.png';
+  const KRAEPELIN_IMG_ALT = '計算課題の記入例：上段の数字の間に、隣り合う数字の和の1の位を書き込んだ図';
+  const KRAEPELIN_LINES = [
+    { k: '計算方法', v: '隣り合う1桁の数字を左から順に足し、答えの1の位だけを数字と数字の間に書き込む。' },
+    { k: '時間配分', v: '1行につき1分間で、１ビデオごとに一行だけやってください。' }
+  ];
   const NOTES_TITLE = '注意点';
   const NOTES = [
     '各ページの上部にある説明文を**必ずお読みになったうえで**、回答してください。',
@@ -353,6 +360,9 @@
       '<ol class="steps">' + PROCEDURE_STEPS.map((st, i) =>
         '<li class="step"><span class="step-num">' + (i + 1) + '</span><div><p class="step-t">' + esc(st.t) + '</p><p class="step-d">' + esc(st.d) + '</p></div></li>').join('') + '</ol>' +
       '<p class="desc note">' + esc(PROCEDURE_NOTE) + '</p></div>' +
+      '<div class="card"><h3>' + esc(KRAEPELIN_TITLE) + '</h3>' +
+      '<div class="kimg"><img src="' + esc(KRAEPELIN_IMG) + '" alt="' + esc(KRAEPELIN_IMG_ALT) + '"></div>' +
+      '<dl class="klist">' + KRAEPELIN_LINES.map(l => '<div><dt>' + esc(l.k) + '</dt><dd>' + esc(l.v) + '</dd></div>').join('') + '</dl></div>' +
       '<div class="card"><h3>' + esc(NOTES_TITLE) + '</h3><p class="desc">' + esc(NOTES_LEAD) + '</p><div class="options notes-check">' +
       NOTES.map((t, i) => '<label class="opt note' + (checked[i] ? ' on' : '') + '"><input type="checkbox" name="note" value="' + i + '"' + (checked[i] ? ' checked' : '') + '><span><span class="note-num">' + (i + 1) + '.</span> ' + fmt(t) + '</span></label>').join('') + '</div>' +
       '<p id="nerr" class="qerr hidden">' + esc(NOTES_REQUIRED) + '</p>' +
