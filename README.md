@@ -79,3 +79,7 @@ cd swm-survey && python3 -m http.server 8000
 ## デプロイ
 
 GitHub Pages（`main` ブランチ直下）。ファイルを変更したら commit → push で数十秒後に反映。
+
+## 更新を反映させるとき
+
+GitHub Pages は各ファイルを 10 分間キャッシュする。`index.html` の `style.css?v=…` / `app.js?v=…` の版番号を更新してから push すると、参加者のブラウザが確実に新しいファイルを読み込む。自分の確認用には、ブラウザのハードリロード（Mac: Cmd+Shift+R）でも可。
