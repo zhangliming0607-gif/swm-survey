@@ -87,5 +87,10 @@ h3{font-size:1.05rem;margin:0 0 8px}
 .step-d{margin:2px 0 0;color:#374151;font-size:.95rem}
 .notes-list{margin:8px 0 0;padding-left:1.4em;color:#374151}
 .notes-list li{margin:8px 0}
-.opt.confirm{margin-top:18px;font-weight:600}
+.notes-check{margin-top:12px}
+.opt.note{align-items:flex-start}
+.opt.note input{margin-top:5px}
+.opt.note span{color:#374151}
+.opt.note b{color:var(--txt)}
+.note-num{font-weight:600;color:var(--txt)}
 .desc.task{color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-weight:600}

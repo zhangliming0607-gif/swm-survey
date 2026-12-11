@@ -45,7 +45,7 @@
 
   const NOTES_SECTION_TITLE = '実施方法と注意点';
   const PROCEDURE_TITLE = '実施方法';
-  const PROCEDURE_TEXT = 'この調査では、「他の人が作業している映像を目の前に置き、自分も作業をする」という場面を体験していただきます。\n画面をご自身の正面に置き、各映像について次の流れで進めてください。';
+  const PROCEDURE_TEXT = 'この調査では、**「他の人が作業している映像を目の前に置き、自分も作業をする」**という場面を体験していただきます。\n画面をご自身の正面に置き、各映像について次の流れで進めてください。';
   const PROCEDURE_STEPS = [
     { t: '再生ボタンを押す', d: '映像が全画面で始まります。' },
     { t: '映像を流しながら計算課題に取り組む', d: '映像が流れている間、手元の計算課題を進めてください。映像は一時停止できません。' },
@@ -54,15 +54,15 @@
   const PROCEDURE_NOTE = '計算課題は、映像を再生する前にお手元に用意しておいてください。';
   const NOTES_TITLE = '注意点';
   const NOTES = [
-    '各ページの上部にある説明文を必ずお読みになったうえで、回答してください。',
-    '映像には、音声が含まれるものと含まれないものがあります。音が聞こえない映像があっても端末の不具合ではありません。音量は「音量の確認」で調整したままにしてください。',
-    '映像は、再生ボタンを押すと全画面で始まり、途中で一時停止できません。最後までご覧いただかないと、質問は表示されません。',
-    '全画面を終了（Esc キー）した場合や、途中で再生が止まった場合は、「↻ 最初から見直す」を押して最初からご覧ください。',
-    '回答に正解・不正解はありません。ご自身が感じたことに最も近い選択肢をお選びください。',
-    '途中でブラウザを閉じてしまった場合は、同じ端末・ブラウザで同じページを開くと、続きから再開できます。'
+    '各ページの上部にある説明文を**必ずお読みになったうえで**、回答してください。',
+    '映像には、**音声が含まれるものと含まれないものがあります**。音が聞こえない映像があっても端末の不具合ではありません。音量は「音量の確認」で調整したままにしてください。',
+    '映像は、再生ボタンを押すと全画面で始まり、**途中で一時停止できません**。最後までご覧いただかないと、質問は表示されません。',
+    '全画面を終了（Esc キー）した場合や、途中で再生が止まった場合は、**「↻ 最初から見直す」を押して最初からご覧ください**。',
+    '回答に**正解・不正解はありません**。ご自身が感じたことに最も近い選択肢をお選びください。',
+    '途中でブラウザを閉じてしまった場合は、**同じ端末・ブラウザで同じページを開くと、続きから再開できます**。'
   ];
-  const NOTES_CONFIRM = '上記の実施方法と注意点を確認しました';
-  const NOTES_REQUIRED = '実施方法と注意点をご確認のうえ、チェックを入れてください。';
+  const NOTES_LEAD = '各項目をお読みになり、確認できたらチェックを入れてください（すべてにチェックが必要です）。';
+  const NOTES_REQUIRED = 'すべての注意点をご確認のうえ、各項目にチェックを入れてください。';
 
   const VIDEO_SECTION_TITLE = 'ビデオの評価';
   const VIDEO_SECTION_TEXT = 'これから、他の人と一緒に作業する環境を表現した8種類の映像をご覧いただきます。\nそれぞれの映像を視聴し、その環境でご自身が学習や個人作業を行う場面を想像して、以下の4項目について回答してください。\n映像は最後までご覧いただいたうえで、回答をお願いします。\n各項目について、5段階で評価してください。';
@@ -77,7 +77,7 @@
   const AGREE = ['全く当てはまらない', 'とても当てはまる'];
 
   const REVIEW_SECTION_TITLE = 'ビデオのおさらい';
-  const REVIEW_TEXT = 'ここまでにご覧いただいた8本の映像を、ご覧いただいた順（ビデオA〜H）に並べています。\n以下の質問に回答する際は、必要に応じて映像をもう一度再生してご確認いただいて構いません。このページでは、一時停止や早送りもできます。\n映像を見返したうえで、ご自身の印象に最も近い回答をお選びください。';
+  const REVIEW_TEXT = 'ここまでにご覧いただいた8本の映像を、ご覧いただいた順（ビデオA〜H）に並べています。\n以下の質問に回答する際は、**必要に応じて映像をもう一度再生してご確認いただいて構いません**。このページでは、一時停止や早送りもできます。\n映像を見返したうえで、ご自身の印象に最も近い回答をお選びください。';
   const Q4_TEXT = 'Q4. 8種類の映像のうち、実際に学習や個人作業をするとしたら、最も利用したい環境はどれですか？';
   const Q5_TEXT = 'Q5. Q4で選択した環境を選んだ理由を教えてください。';
   const FREE1_TEXT = '映像を視聴して、気になった点や違和感があれば教えてください。';
@@ -151,6 +151,8 @@
 
   /* ---------- 共通ヘルパー ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  // **…** を <b> に変換（エスケープ後）
+  function fmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
   function el(html) {
     app.innerHTML = '';
     PAGE = document.createElement('div');
@@ -328,7 +330,6 @@
       '<circle cx="150" cy="78" r="22" fill="#2563eb"/><path d="M110 170 V130 q0 -30 40 -30 q40 0 40 30 v10 h40" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>' +
       // 計算課題（紙とペン）
       '<rect x="205" y="140" width="110" height="30" rx="3" fill="#fff" stroke="#64748b" stroke-width="2" transform="skewX(-12)"/>' +
-      '<text x="238" y="162" font-size="13" fill="#334155" font-family="ui-monospace,Menlo,monospace">12 + 7 = 19</text>' +
       '<line x1="310" y1="166" x2="328" y2="128" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>' +
       // 画面（右）
       '<rect x="400" y="60" width="150" height="100" rx="6" fill="#0f172a" stroke="#334155" stroke-width="3"/><rect x="468" y="160" width="14" height="10" fill="#475569"/><rect x="445" y="168" width="60" height="4" rx="2" fill="#475569"/>' +
@@ -345,19 +346,25 @@
   }
 
   function renderNotes() {
-    const ok = !!S.notesConfirmed;
+    const checked = S.notesChecked || (S.notesChecked = []);
     el('<div class="card"><h2>' + esc(NOTES_SECTION_TITLE) + '</h2></div>' +
-      '<div class="card"><h3>' + esc(PROCEDURE_TITLE) + '</h3><p class="desc">' + esc(PROCEDURE_TEXT) + '</p>' +
+      '<div class="card"><h3>' + esc(PROCEDURE_TITLE) + '</h3><p class="desc">' + fmt(PROCEDURE_TEXT) + '</p>' +
       '<div class="fig-wrap">' + figureSvg() + '</div>' +
       '<ol class="steps">' + PROCEDURE_STEPS.map((st, i) =>
         '<li class="step"><span class="step-num">' + (i + 1) + '</span><div><p class="step-t">' + esc(st.t) + '</p><p class="step-d">' + esc(st.d) + '</p></div></li>').join('') + '</ol>' +
       '<p class="desc note">' + esc(PROCEDURE_NOTE) + '</p></div>' +
-      '<div class="card"><h3>' + esc(NOTES_TITLE) + '</h3><ol class="notes-list">' + NOTES.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
-      '<label class="opt confirm' + (ok ? ' on' : '') + '"><input type="checkbox" id="notes-ok"' + (ok ? ' checked' : '') + '><span>' + esc(NOTES_CONFIRM) + '</span></label>' +
+      '<div class="card"><h3>' + esc(NOTES_TITLE) + '</h3><p class="desc">' + esc(NOTES_LEAD) + '</p><div class="options notes-check">' +
+      NOTES.map((t, i) => '<label class="opt note' + (checked[i] ? ' on' : '') + '"><input type="checkbox" name="note" value="' + i + '"' + (checked[i] ? ' checked' : '') + '><span><span class="note-num">' + (i + 1) + '.</span> ' + fmt(t) + '</span></label>').join('') + '</div>' +
       '<p id="nerr" class="qerr hidden">' + esc(NOTES_REQUIRED) + '</p>' +
       navButtons({ back: true }) + '</div>');
-    const cb = $('#notes-ok');
-    cb.addEventListener('change', () => { S.notesConfirmed = cb.checked; cb.closest('label').classList.toggle('on', cb.checked); if (cb.checked) $('#nerr').classList.add('hidden'); save(); });
+    function allChecked() { return NOTES.every((_, i) => !!checked[i]); }
+    bindChoices(PAGE, (name, value, input) => {
+      if (name !== 'note') return;
+      checked[Number(value)] = input.checked;
+      S.notesConfirmed = allChecked();
+      if (S.notesConfirmed) $('#nerr').classList.add('hidden');
+      save();
+    });
     $('#back').onclick = () => go('sound');
     $('#next').onclick = () => {
       if (!S.notesConfirmed && !DEBUG) { $('#nerr').classList.remove('hidden'); $('#nerr').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -501,7 +508,7 @@
       '<div class="thumb"><div class="cap">ビデオ' + LETTERS[i] + '</div><video src="' + esc(CFG.videoBase + 'v' + id + '.mp4') + '" controls controlslist="nodownload noplaybackrate" preload="metadata" playsinline></video></div>'
     ).join('');
     const q4Options = LETTERS.map(l => 'ビデオ' + l);
-    el('<div class="card"><h2>' + esc(REVIEW_SECTION_TITLE) + '</h2><p class="desc">' + esc(REVIEW_TEXT) + '</p><div class="grid">' + thumbs + '</div></div>' +
+    el('<div class="card"><h2>' + esc(REVIEW_SECTION_TITLE) + '</h2><p class="desc">' + fmt(REVIEW_TEXT) + '</p><div class="grid">' + thumbs + '</div></div>' +
       '<div class="card">' +
       qBlock('q4', Q4_TEXT, true, radioGroup('q4', q4Options, r.q4)) +
       qBlock('q5', Q5_TEXT, true, textInput('q5', r.q5)) +
